@@ -1,10 +1,11 @@
 # Chip Design with Generative AI
 
 Homework for the **LLM4ChipDesign** course (GenAI-based chip design).
-Each folder holds one assignment: an executed Colab notebook, the generated Verilog, logs, and a report.
+Each folder holds one assignment: an executed notebook, the generated RTL, logs, and a report.
 
-All assignments use `nvidia/nemotron-3-super-120b-a12b` through NVIDIA's OpenAI-compatible API, and
-Icarus Verilog (`iverilog` / `vvp`) for simulation.
+Most assignments use `nvidia/nemotron-3-super-120b-a12b` through NVIDIA's OpenAI-compatible API, with
+Icarus Verilog (`iverilog` / `vvp`) for simulation. The later Trojan and GateLock assignments differ —
+see each folder's README for the exact model and toolchain.
 
 ## Assignments
 
@@ -14,11 +15,17 @@ Icarus Verilog (`iverilog` / `vvp`) for simulation.
 | [`HW_ChipChat`](HW_ChipChat) | Conversational Verilog generation (ChipChat) for eight benchmark designs and an 8-bit accumulator CPU | [ChipChat_Report.pdf](HW_ChipChat/ChipChat_Report.pdf) |
 | [`HW_AutoChip`](HW_AutoChip) | Automated generate–simulate–feedback loop (AutoChip) for the same eight designs and a co-designed 8-bit CPU | [AutoChip_Report.pdf](HW_AutoChip/AutoChip_Report.pdf) |
 | [`HW_ROME_Coverage`](HW_ROME_Coverage) | Hierarchical RTL generation (ROME) for a mux hierarchy and a `half_adder → adder8` hierarchy, with iVerilog + Covered coverage-guided testbench refinement | [ROME_Report.pdf](HW_ROME_Coverage/ROME_Report.pdf) |
+| [`HW_Trojan`](HW_Trojan) | CSAW 2026 AI Hardware Attack Challenge — reverse-engineer an FPGA crypto bitstream, then use an LLM to insert a stealthy key-leak Trojan and exploit, checked against an independent oracle | [brief](HW_Trojan/README.md) |
+| [`HW_GateLock`](HW_GateLock) | Agent-based reproduction of GateLock (Rathor et al., TVLSI 2024) SAT-resistant logic locking, via the LockForge workflow | [brief](HW_GateLock/README.md) |
+
+**Finalist process report** (sub-component of the Trojan assignment): a two-page analysis of two of the
+eight CSAW finalist teams — how they used LLMs, how their Trojans worked with the five-axis taxonomy, and
+what they could improve: [Final_Team_Analysis.md](HW_GateLock/Final_Team_Analysis.md).
 
 ## Running a notebook
 
 1. Open the notebook in Google Colab.
-2. Put your NVIDIA API key in the API-key cell.
+2. Put your API key in the API-key cell.
 3. Run all cells top to bottom.
 
 ## License
