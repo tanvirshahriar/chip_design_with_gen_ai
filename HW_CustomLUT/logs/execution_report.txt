@@ -1,0 +1,15 @@
+Local execution report (run by the user, not the model):
+./run_experiments.sh  -> 10 benchmarks (s27, c432, c499, c880, c1355, c1908, c2670, c3540, c5315, c7552) x 3 variants (traditional, lutmux, lutlut), seed 7
+
+30/30 RESULT: PASS
+  B1 correct-key equivalence (SAT miter): PASS on all 30
+  B2 wrong keys corrupting outputs: 100/100 on all 30
+  B3 acyclic: PASS on all 30
+  B4 config bits are new primary inputs: PASS on all 30
+Negative control: s27 lutmux with site-0 LUT bits inverted in correct_key -> B1 FAIL, RESULT: FAIL
+
+sites: c2670 12, c7552 15, s27 5 (of target 10), others 10
+key bits per site: traditional 256, lutmux 20, lutlut 28
+c7552 gate count: golden 3512, traditional 15092, lutmux 4472, lutlut 4682
+lutlut: fan-in gates absorbed per circuit 2-10
+total runtime 16 s on CPU

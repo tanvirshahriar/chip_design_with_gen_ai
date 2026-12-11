@@ -1,0 +1,35 @@
+{
+  "paper": "G. Kolhe, S. Manoj P D, S. Rafatirad, H. Mahmoodi, A. Sasan, H. Homayoun, On Custom LUT-based Obfuscation, GLSVLSI 2019, pp. 477-482",
+  "concepts": [
+    {"id": "C1", "name": "custom_lut_replacement", "desc": "A selected gate is replaced by an n-input LUT whose 2^n configuration bits are secret", "cite": "Sec. 3.1"},
+    {"id": "C2", "name": "lut_plus_mux", "desc": "Each LUT input is driven by a 2:1 MUX choosing between the real signal and a dummy wire; MUX size capped at 2; MUX selects are key bits (K1-K4 in Fig. 2)", "cite": "Sec. 3.3, Fig. 2"},
+    {"id": "C3", "name": "lut_plus_lut", "desc": "The 2:1 MUXes are replaced by 2-input LUTs that can act as a MUX or any 2-input function, so gates feeding the LUT are absorbed", "cite": "Sec. 3.3, Fig. 3b"},
+    {"id": "C4", "name": "input_size_matching", "desc": "LUT size n plus number of 2-input elements m matches the overall input size of 8; splits 7+1..2+6; chosen 4+4 (LUT+MUX) and 3+5 (LUT+LUT)", "cite": "Sec. 3.3, Table 3"},
+    {"id": "C5", "name": "acyclic_dummy_wires", "desc": "Dummy wires can be routed from anywhere in the circuit but must not create cycles", "cite": "Sec. 3.3"},
+    {"id": "C6", "name": "cone_based_selection", "desc": "Algorithm 1: remove sequential elements, enumerate output fan-in cones, sort by gate count descending, pick the fewest cones reaching the target gate count", "cite": "Sec. 3.2, Alg. 1"},
+    {"id": "C7", "name": "no_back_to_back", "desc": "Skip a gate whose parent is already a LUT; back-to-back gates are not replaced", "cite": "Alg. 1, Sec. 3.3"},
+    {"id": "C8", "name": "paper_gate_counts", "desc": "Number of obfuscated gates: C2670=12, C7552=15", "cite": "Table 1"},
+    {"id": "C9", "name": "overhead_vs_traditional", "desc": "Custom LUT gives lower overhead than the traditional one-8-input-LUT-per-gate baseline", "cite": "Sec. 4, Table 4"}
+  ],
+  "parameters": {
+    "variant": {"values": ["lutmux", "lutlut", "traditional"], "paper": "LUT+MUX, LUT+LUT, traditional LUT"},
+    "lut_size_n": {"lutmux": 4, "lutlut": 3, "traditional": 8, "cite": "Table 3"},
+    "elements_m": {"lutmux": 4, "lutlut": 5, "traditional": 0, "rule": "n + m = 8"},
+    "num_gates": {"c2670": 12, "c7552": 15, "default": 10, "cite": "Table 1"},
+    "seed": "user-set, for reproducibility"
+  },
+  "benchmarks_in_paper": ["C2670", "C7552", "B12", "AES", "DES", "FIR", "IIR"],
+  "benchmarks_used_here": ["s27", "c432", "c499", "c880", "c1355", "c1908", "c2670", "c3540", "c5315", "c7552"],
+  "ambiguities": [
+    {"id": "A1", "issue": "meaning of n and m in Table 3", "assumption": "n = LUT size, m = number of 2-input elements; each element turns one leaf into two, so leaves = n + m; if m > n elements stack into a second level"},
+    {"id": "A2", "issue": "which leaves are real signals", "assumption": "real fan-ins go to distinct LUT inputs, each down one leaf path; all other leaves are dummy wires"},
+    {"id": "A3", "issue": "function of the 2-input LUTs", "assumption": "absorb a 2-input fan-in gate when the real fan-in is one; else pass-through"},
+    {"id": "A4", "issue": "eligible gates", "assumption": "combinational gates with fan-in <= n"},
+    {"id": "A5", "issue": "LUT contents on dummy-only inputs", "assumption": "don't-care; gate function replicated"},
+    {"id": "A6", "issue": "low output corruptibility preference has no formula", "assumption": "within chosen cones, smaller fan-out first; seeded shuffle for ties"},
+    {"id": "A7", "issue": "sequential designs", "assumption": "keep DFFs; Q pins as inputs, D pins as outputs (full-scan view)"},
+    {"id": "A8", "issue": "MTJ LUT cell", "assumption": "MUX tree with cfg_* leaves, each MUX as AND/OR/NOT"},
+    {"id": "A9", "issue": "gate count for other benchmarks", "assumption": "10, capped by eligible gates"},
+    {"id": "A10", "issue": "PPA from MTJ synthesis", "assumption": "report bitstream bits and gate count only"}
+  ]
+}

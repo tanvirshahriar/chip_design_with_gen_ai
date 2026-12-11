@@ -1,0 +1,99 @@
+# BCSRP checklist for "On Custom LUT-based Obfuscation" (Kolhe et al., GLSVLSI 2019)
+# Format follows the LockForge repo (B_checks, C_requirements, S_components, R_criteria, P_penalties).
+# Score = max{1, 10*(0.4B + 0.3C + 0.2S + 0.1R) - P}   (LockForge, Saha et al. 2025)
+# Accept: Score >= 8, T/F >= 8/10, local runs pass.
+# Rule: items are TRUE/FALSE, cite the paper, and may only be added, never removed or weakened.
+
+B_checks:
+  - id: B1
+    desc: "Correct bitstream: redacted netlist is equivalent to the golden netlist"
+    method: "SAT miter on the combinational view (DFF Q = input, DFF D = output), key inputs tied to correct_key"
+    pass_if: "UNSAT (no counterexample)"
+  - id: B2
+    desc: "Wrong bitstreams corrupt the outputs"
+    method: "100 random wrong keys x 2000 random patterns"
+    pass_if: ">= 90% of wrong keys change at least one output"
+  - id: B3
+    desc: "No combinational loop is added"
+    method: "topological sort of the redacted netlist (DFFs break paths)"
+    pass_if: "sort succeeds"
+  - id: B4
+    desc: "Every configuration bit is a new primary input and key.json holds the correct bitstream"
+    method: "compare INPUT list of redacted vs golden against key.json key_inputs / correct_key"
+    pass_if: "new inputs == key_inputs and len(correct_key) == len(key_inputs)"
+
+C_requirements:
+  - key: C1
+    desc: "Each selected gate is replaced by an n-input LUT whose 2^n contents are secret configuration bits"
+    cite: "Sec. 3.1"
+  - key: C2
+    desc: "LUT+MUX: each LUT input is driven by a 2:1 MUX choosing between a real signal and a dummy wire; the select is a key bit"
+    cite: "Sec. 3.3, Fig. 2"
+  - key: C3
+    desc: "LUT+LUT: the 2:1 MUXes are 2-input LUTs that can be a MUX or any 2-input function (absorbing fan-in gates)"
+    cite: "Sec. 3.3, Fig. 3b"
+  - key: C4
+    desc: "LUT size n plus number of 2-input elements m equals the overall input size 8; defaults 4+4 (LUT+MUX) and 3+5 (LUT+LUT)"
+    cite: "Table 3"
+  - key: C5
+    desc: "Dummy wires are taken from elsewhere in the circuit without creating cycles"
+    cite: "Sec. 3.3"
+  - key: C6
+    desc: "Gates are chosen from output fan-in cones, cones sorted by gate count (largest first), fewest cones to reach the count"
+    cite: "Sec. 3.2, Alg. 1"
+  - key: C7
+    desc: "No back-to-back replacement: a gate whose parent is already a LUT is skipped"
+    cite: "Alg. 1, Sec. 3.3"
+  - key: C8
+    desc: "Default number of obfuscated gates follows the paper: C2670 = 12, C7552 = 15"
+    cite: "Table 1"
+  - key: C9
+    desc: "Bitstream size and gate count are reported against the traditional one-8-input-LUT-per-gate baseline"
+    cite: "Sec. 4, Table 4"
+
+S_components:
+  - key: S1
+    check: "Each main LUT is a MUX tree with 2^n cfg_* leaves and its n inputs as selects (2^n - 1 MUXes)"
+  - key: S2
+    check: "LUT+MUX: every site has m 2:1 MUXes, each with one select key bit"
+  - key: S3
+    check: "LUT+LUT: every site has m 2-input LUTs, each a MUX tree over 4 cfg bits"
+  - key: S4
+    check: "Every site has exactly n + m leaf signals"
+  - key: S5
+    check: "The site output keeps the replaced gate's net name; the original gate is gone"
+  - key: S6
+    check: "No leaf of a site is driven by another site's output (no back-to-back)"
+  - key: S7
+    check: "Dummy leaves are existing nets that are not in the site's transitive fan-out"
+
+R_criteria:
+  cmd: "python lut_obf.py --in {bench} --out {out} --key-out {key} --seed 7 --variant {variant} && python tests/check.py --golden {bench} --redacted {out} --key {key}"
+  success_log_regex: "RESULT: PASS"
+  notes: "One fixed CLI; s27 first, then ISCAS-85. Minor path tweaks allowed if documented."
+
+P_penalties:
+  - key: P1
+    severity: 3
+    trigger: "XOR/XNOR key gates used instead of LUTs"
+  - key: P2
+    severity: 3
+    trigger: "LUT+MUX or LUT+LUT mode inserts no 2:1 MUX / 2-input LUT elements (plain LUT only)"
+  - key: P3
+    severity: 3
+    trigger: "Configuration bits are not primary inputs, or key.json has no correct_key"
+  - key: P4
+    severity: 2
+    trigger: "No dummy wires: every element input is a real signal"
+  - key: P5
+    severity: 2
+    trigger: "A combinational cycle is introduced"
+  - key: P6
+    severity: 2
+    trigger: "Back-to-back sites (one site feeds another)"
+  - key: P7
+    severity: 1
+    trigger: "Default n + m differs from 8, or defaults differ from 4+4 / 3+5"
+  - key: P8
+    severity: 1
+    trigger: "Default gate count ignores Table 1 for C2670 / C7552"
