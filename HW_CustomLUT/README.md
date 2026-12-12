@@ -10,6 +10,8 @@ Built with the LockForge two-LLM workflow:
 
 Every prompt and reply is in those two logs.
 
+**Video:** [Watch the demo](https://drive.google.com/file/d/1DOUdJySamcKgV3YYnC7l7a44CB0tm7wH/view?usp=sharing)
+
 ## Paper idea
 
 Plain LUT obfuscation needs big LUTs (about 8 inputs) to survive the SAT attack. That costs a lot of area and power.
