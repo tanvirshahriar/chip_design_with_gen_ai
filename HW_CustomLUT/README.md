@@ -10,7 +10,7 @@ Built with the LockForge two-LLM workflow:
 
 Every prompt and reply is in those two logs.
 
-**Video:** [Watch the demo](https://drive.google.com/file/d/1DOUdJySamcKgV3YYnC7l7a44CB0tm7wH/view?usp=sharing)
+# **Video:** [Watch the demo](https://drive.google.com/file/d/1DOUdJySamcKgV3YYnC7l7a44CB0tm7wH/view?usp=sharing)
 
 ## Paper idea
 
